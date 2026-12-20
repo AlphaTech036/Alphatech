@@ -2,27 +2,57 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(_: Request, { params }: { params: { id: string } }) {
-  const product = await prisma.product.findUnique({
-    where: { id: params.id },
-    include: {
-      category: true,
-      reviews: { include: { user: { select: { name: true } } } },
-    },
-  });
-  if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json(product);
+  try {
+    const product = await prisma.product.findUnique({
+      where: { id: params.id },
+      include: { category: true, reviews: { include: { user: { select: { name: true } } } } },
+    });
+    if (!product) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json(product);
+  } catch (err) {
+    return NextResponse.json({ error: "Failed to fetch product" }, { status: 500 });
+  }
 }
 
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
-  const body = await req.json();
-  const product = await prisma.product.update({ where: { id: params.id }, data: body });
-  return NextResponse.json(product);
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || session.user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const body = await req.json();
+    const product = await prisma.product.update({
+      where: { id: params.id },
+      data: {
+        name: body.name, slug: body.slug, description: body.description,
+        price: body.price, compareAtPrice: body.compareAtPrice, condition: body.condition,
+        brand: body.brand, sku: body.sku, stockQuantity: body.stockQuantity,
+        categoryId: body.categoryId, isFeatured: body.isFeatured, images: body.images,
+      },
+    });
+    return NextResponse.json(product);
+  } catch (err: any) {
+    console.error("Product update error:", err);
+    if (err.code === "P2002") return NextResponse.json({ error: "A product with this slug already exists" }, { status: 409 });
+    return NextResponse.json({ error: err.message ?? "Failed to update product" }, { status: 500 });
+  }
 }
 
 export async function DELETE(_: Request, { params }: { params: { id: string } }) {
-  await prisma.product.delete({ where: { id: params.id } });
-  return NextResponse.json({ deleted: true });
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || session.user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    await prisma.product.delete({ where: { id: params.id } });
+    return NextResponse.json({ deleted: true });
+  } catch (err: any) {
+    console.error("Product delete error:", err);
+    return NextResponse.json({ error: err.message ?? "Failed to delete product" }, { status: 500 });
+  }
 }

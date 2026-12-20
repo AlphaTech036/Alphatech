@@ -4,7 +4,6 @@ export const dynamic = "force-dynamic";
 import { getAllSettings } from "@/lib/site-settings";
 import { prisma } from "@/lib/prisma";
 import Hero from "@/components/home/Hero";
-import TrustStrip from "@/components/home/TrustStrip";
 import Services from "@/components/home/Services";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
@@ -16,12 +15,10 @@ export default async function HomePage() {
   const [s, featuredProducts] = await Promise.all([
     getAllSettings(),
     prisma.product.findMany({
-      where: { isFeatured: true },
+      where: { isFeatured: true, isHidden: false },
       take: 8,
       orderBy: { createdAt: "desc" },
-      include: {
-        reviews: { select: { rating: true } },
-      },
+      include: { reviews: { select: { rating: true } } },
     }),
   ]);
 
@@ -36,15 +33,10 @@ export default async function HomePage() {
       />
       <Services />
       <FeaturedProducts
-        products={featuredProducts.map(p => ({
-          id: p.id,
-          slug: p.slug,
-          name: p.name,
-          price: p.price,
-          compareAtPrice: p.compareAtPrice,
-          condition: p.condition,
-          images: p.images,
-          reviews: p.reviews,
+        products={featuredProducts.map((p) => ({
+          id: p.id, slug: p.slug, name: p.name, price: p.price,
+          compareAtPrice: p.compareAtPrice, condition: p.condition,
+          images: p.images, reviews: p.reviews,
         }))}
       />
       <WhyChooseUs
@@ -58,10 +50,7 @@ export default async function HomePage() {
       />
       <HowItWorks />
       <Testimonials />
-      <Newsletter
-        headline={s["newsletter.headline"]}
-        subtext={s["newsletter.subtext"]}
-      />
+      <Newsletter headline={s["newsletter.headline"]} subtext={s["newsletter.subtext"]} />
     </main>
   );
 }

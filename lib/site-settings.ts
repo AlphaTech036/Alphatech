@@ -2,25 +2,21 @@
 import { prisma } from "@/lib/prisma";
 
 export const SETTING_DEFAULTS: Record<string, string> = {
-  // Brand
   "site.name": "Alphatech Computer Engineering & Technologies",
   "site.tagline": "Reliable solutions. Technology that works.",
   "site.logo_url": "",
 
-  // Hero section
   "hero.headline_line1": "Technology that works.",
   "hero.headline_line2": "Engineered to last.",
   "hero.subheadline": "From a cracked laptop screen to a full office network — our engineers diagnose fast, repair it right, and back every job with a warranty.",
   "hero.cta_primary": "Book a Repair",
   "hero.cta_secondary": "Shop Computers",
 
-  // Trust strip
   "trust.repairs": "1,200+",
   "trust.turnaround": "48 hrs",
   "trust.warranty": "90 days",
   "trust.rating": "4.8 / 5",
 
-  // Why choose us
   "why.title": "Built on trust, backed by skill",
   "why.pillar1_title": "Certified engineers",
   "why.pillar1_desc": "Trained, vetted technicians — not guesswork.",
@@ -31,13 +27,11 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   "why.pillar4_title": "Warranty on every repair",
   "why.pillar4_desc": "90 days covered, no questions asked.",
 
-  // About page
   "about.headline": "Southwest Nigeria's trusted computer engineering company",
   "about.intro": "Since 2019, Alphatech has been diagnosing, repairing and building computers for individuals, students and businesses across Osun and Ondo states.",
   "about.mission": "To provide every customer with fast, honest, high-quality technology services at fair prices.",
   "about.vision": "To build the most trusted computer engineering brand in Nigeria.",
 
-  // Contact
   "contact.phone1": "+234 903 651 8714",
   "contact.phone2": "+234 905 458 1363",
   "contact.email": "supportatalphatechcomputer@gmail.com",
@@ -47,7 +41,6 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   "contact.hours_weekday": "Monday – Friday: 9 AM – 5 PM",
   "contact.hours_saturday": "Saturday: 10 AM – 4 PM",
 
-  // Social media
   "social.facebook": "",
   "social.instagram": "",
   "social.twitter": "",
@@ -55,9 +48,16 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   "social.youtube": "",
   "social.linkedin": "",
 
-  // Newsletter
   "newsletter.headline": "Get repair tips & product drops in your inbox",
   "newsletter.subtext": "No spam — just useful maintenance guides and early access to new stock.",
+
+  "thankyou.title": "Payment successful!",
+  "thankyou.message": "Thank you for your order. We'll contact you shortly to arrange delivery.",
+  "thankyou.failed_title": "Payment not confirmed",
+  "thankyou.failed_message": "Your payment could not be verified. If money was deducted, please contact us immediately on WhatsApp with your payment reference.",
+
+  "faq.headline": "Frequently asked questions",
+  "faq.subheadline": "Answers to common questions about repairs, orders and our services.",
 };
 
 export async function getAllSettings(): Promise<Record<string, string>> {
@@ -83,11 +83,7 @@ export async function getSetting(key: string): Promise<string> {
 export async function updateSettings(data: Record<string, string>) {
   await Promise.all(
     Object.entries(data).map(([key, value]) =>
-      prisma.siteSetting.upsert({
-        where: { key },
-        update: { value },
-        create: { key, value },
-      })
+      prisma.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } })
     )
   );
 }
