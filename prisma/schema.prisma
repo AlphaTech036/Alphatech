@@ -81,6 +81,7 @@ model Product {
 
   orderItems       OrderItem[]
   reviews          Review[]
+  isHidden         Boolean          @default(false)
 }
 
 // ──────────────────────────────
@@ -272,5 +273,14 @@ model SiteSetting {
   id        String   @id @default(cuid())
   key       String   @unique
   value     String
+  updatedAt DateTime @updatedAt
+}
+model FAQ {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
