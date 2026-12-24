@@ -29,16 +29,18 @@ export default function DeleteProductButton({ id, name }: { id: string; name: st
 
   if (confirming) {
     return (
-      <div className="flex items-center gap-1.5 flex-1 sm:flex-none">
-        <button onClick={handleDelete} disabled={loading}
-          className="h-9 sm:h-8 flex-1 sm:flex-none px-2.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-60">
-          {loading ? "..." : "Delete"}
-        </button>
-        <button onClick={() => { setConfirming(false); setError(""); }}
-          className="h-9 sm:h-8 flex-1 sm:flex-none px-2.5 text-xs rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors">
-          Cancel
-        </button>
-        {error && <p className="text-[10px] text-red-400 ml-1 shrink-0">{error}</p>}
+      <div className="flex flex-col items-end gap-1 flex-1 sm:flex-none">
+        <div className="flex items-center gap-1.5 w-full sm:w-auto">
+          <button onClick={handleDelete} disabled={loading}
+            className="h-9 sm:h-8 flex-1 sm:flex-none px-2.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-60">
+            {loading ? "..." : "Delete"}
+          </button>
+          <button onClick={() => { setConfirming(false); setError(""); }}
+            className="h-9 sm:h-8 flex-1 sm:flex-none px-2.5 text-xs rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors">
+            Cancel
+          </button>
+        </div>
+        {error && <p className="text-[11px] text-red-400 leading-tight max-w-[220px] text-right">{error}</p>}
       </div>
     );
   }

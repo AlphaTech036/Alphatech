@@ -53,6 +53,13 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
     return NextResponse.json({ deleted: true });
   } catch (err: any) {
     console.error("Product delete error:", err);
-    return NextResponse.json({ error: err.message ?? "Failed to delete product" }, { status: 500 });
+    // P2003 = foreign key constraint: this product appears in past orders
+    if (err.code === "P2003") {
+      return NextResponse.json(
+        { error: "This product is in past orders, so it can't be deleted. Use Hide instead." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
   }
 }
