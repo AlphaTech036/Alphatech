@@ -43,22 +43,29 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
+const IN_ORDERS_MESSAGE = "This product is in past orders, so it can't be deleted. Use Hide instead.";
+
 export async function DELETE(_: Request, { params }: { params: { id: string } }) {
   try {
     const session = await getServerSession(authOptions);
     if (!session || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Check for past orders first, so we can give a clear message
+    const orderCount = await prisma.orderItem.count({ where: { productId: params.id } });
+    if (orderCount > 0) {
+      return NextResponse.json({ error: IN_ORDERS_MESSAGE }, { status: 409 });
+    }
+
     await prisma.product.delete({ where: { id: params.id } });
     return NextResponse.json({ deleted: true });
   } catch (err: any) {
     console.error("Product delete error:", err);
-    // P2003 = foreign key constraint: this product appears in past orders
-    if (err.code === "P2003") {
-      return NextResponse.json(
-        { error: "This product is in past orders, so it can't be deleted. Use Hide instead." },
-        { status: 409 }
-      );
+    // Safety net: the database's own foreign-key errors (code varies, so match the text too)
+    const text = String(err?.message ?? "");
+    if (err?.code === "P2003" || /foreign key|RESTRICT|23001|23503/i.test(text)) {
+      return NextResponse.json({ error: IN_ORDERS_MESSAGE }, { status: 409 });
     }
     return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
   }
