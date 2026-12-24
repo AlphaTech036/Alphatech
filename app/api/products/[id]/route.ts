@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -33,6 +34,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
         price: body.price, compareAtPrice: body.compareAtPrice, condition: body.condition,
         brand: body.brand, sku: body.sku, stockQuantity: body.stockQuantity,
         categoryId: body.categoryId, isFeatured: body.isFeatured, images: body.images,
+        // undefined = leave as is, null = clear, object = save
+        specs: body.specs === undefined ? undefined : body.specs === null ? Prisma.JsonNull : body.specs,
       },
     });
     return NextResponse.json(product);
@@ -52,7 +55,6 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Check for past orders first, so we can give a clear message
     const orderCount = await prisma.orderItem.count({ where: { productId: params.id } });
     if (orderCount > 0) {
       return NextResponse.json({ error: IN_ORDERS_MESSAGE }, { status: 409 });
@@ -62,7 +64,6 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
     return NextResponse.json({ deleted: true });
   } catch (err: any) {
     console.error("Product delete error:", err);
-    // Safety net: the database's own foreign-key errors (code varies, so match the text too)
     const text = String(err?.message ?? "");
     if (err?.code === "P2003" || /foreign key|RESTRICT|23001|23503/i.test(text)) {
       return NextResponse.json({ error: IN_ORDERS_MESSAGE }, { status: 409 });

@@ -5,6 +5,8 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import ImageUploader from "@/components/admin/ImageUploader";
+import SpecsEditor from "@/components/admin/SpecsEditor";
+import { normalizeSpecs, rowsToSpecs, type SpecRow } from "@/lib/specs";
 
 type Category = { id: string; name: string };
 
@@ -18,6 +20,7 @@ export default function EditProductPage() {
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState("");
   const [images, setImages] = useState<string[]>([]);
+  const [specRows, setSpecRows] = useState<SpecRow[]>([]);
   const [form, setForm] = useState({
     name: "", slug: "", description: "", price: "", compareAtPrice: "", condition: "NEW",
     brand: "", sku: "", stockQuantity: "1", categoryId: "", isFeatured: false,
@@ -39,6 +42,7 @@ export default function EditProductPage() {
           categoryId: product.categoryId ?? "", isFeatured: product.isFeatured ?? false,
         });
         setImages(product.images ?? []);
+        setSpecRows(normalizeSpecs(product.specs));
       } else setError("Product not found");
       setFetching(false);
     }).catch(() => { setError("Failed to load product"); setFetching(false); });
@@ -59,6 +63,7 @@ export default function EditProductPage() {
           compareAtPrice: form.compareAtPrice ? parseInt(form.compareAtPrice) : null,
           stockQuantity: parseInt(form.stockQuantity),
           images,
+          specs: rowsToSpecs(specRows),
         }),
       });
       const data = await res.json();
@@ -97,6 +102,12 @@ export default function EditProductPage() {
             <div><label className={labelClass}>Brand</label><input type="text" value={form.brand} onChange={(e) => update("brand", e.target.value)} className={inputClass} /></div>
             <div><label className={labelClass}>SKU</label><input type="text" value={form.sku} onChange={(e) => update("sku", e.target.value)} className={inputClass} /></div>
           </div>
+        </div>
+
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <h2 className="font-semibold text-white text-sm mb-1">Specifications &amp; configuration</h2>
+          <p className="text-xs text-slate-500 mb-4">Shown to customers on the product page, e.g. Processor, RAM, Storage.</p>
+          <SpecsEditor rows={specRows} onChange={setSpecRows} />
         </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
